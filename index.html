@@ -99,10 +99,13 @@
   
   <script>
     // اطلاعات اتصال به دیتابیس شما
-    const SUPABASE_URL = 'https://ollkacuenhhmadstjus.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9sbGthY3VlbmhobWFkc3RqdXMiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTcxNzI5MjM3NCwiZXhwIjoyMDMzODY4Mzc0fQ.6qkuc7YQcwIxTyVpcLhHd9KpWv9DEvtKvwec_eI27k';
+    const SUPABASE_URL =
+      'https://ollkacuenhhmadstjus.supabase.co';
+    const SUPABASE_ANON_KEY = 
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9sbGthY3Vlbm5obWFkdHN0anVzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4ODEzMzQsImV4cCI6MjExMjQ1NzMzNH0.q6kuc7YQcwlxIyVpcLhI8d9kPWv9DEVtKvewC_eI27k';
 
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const supabaseClient = 
+      supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     document.getElementById('registerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
