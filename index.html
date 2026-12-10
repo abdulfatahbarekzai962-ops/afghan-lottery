@@ -71,7 +71,6 @@
     .upload-box input[type="file"] { display: none; }
     .upload-icon { font-size: 1.5rem; color: #1877f2; margin-bottom: 5px; }
     
-    /* استایل برای ویرایش جوایز */
     .prize-edit-row { display: flex; gap: 10px; margin-bottom: 10px; }
     .prize-edit-row input { flex: 1; }
     .prize-edit-row button { background: #dc3545; color: #fff; border: none; border-radius: 5px; padding: 0 10px; cursor: pointer; }
@@ -91,7 +90,7 @@
     <button class="tab-btn" onclick="openTab('winners', this)">برندگان</button>
   </div>
 
-  <div class="top-banner" id="mainBannerText">🏆 در حال بارگذاری...</div>
+  <div class="top-banner" id="mainBannerText">در حال بارگذاری...</div>
 
   <!-- خانه -->
   <div id="home" class="tab-content active">
@@ -100,9 +99,7 @@
       <div class="slider-dots" id="sliderDots"></div>
     </div>
     <h3 style="text-align: center; color: #1c1e21; margin-bottom: 10px; margin-top: 25px;">🎁 سایر جوایز</h3>
-    <div class="prizes-grid" id="prizesGrid">
-      <!-- جوایز به صورت داینامیک لود می‌شوند -->
-    </div>
+    <div class="prizes-grid" id="prizesGrid"></div>
   </div>
 
   <!-- معلومات -->
@@ -172,7 +169,8 @@
     </div>
     
     <div id="adminPanel" style="display: none;">
-      <div class="admin-box">
+      <!-- منوی اصلی پنل (که همیشه در بالا دیده می‌شود) -->
+      <div class="admin-box" id="adminMainMenu">
         <h3>پنل مدیریت</h3>
         <div class="admin-tab-menu">
           <button class="admin-tab-btn active" onclick="showAdminSection('adminSettings')">تنظیمات سایت</button>
@@ -183,9 +181,9 @@
         </div>
       </div>
 
-      <!-- ۱. تنظیمات سایت (متن اعلان) -->
+      <!-- ۱. تنظیمات سایت -->
       <div id="adminSettings" class="admin-box" style="text-align: right;">
-        <button class="back-btn" onclick="showAdminSection('adminPanel')">← بازگشت</button>
+        <button class="back-btn" onclick="showAdminSection('adminMainMenu')">← بازگشت</button>
         <h4 style="color: #1877f2; margin-bottom: 15px;">تنظیمات متن‌ها</h4>
         <label>متن اعلان بالای سایت (شعار):</label>
         <input type="text" id="bannerTextInput" style="margin-bottom: 15px;">
@@ -194,16 +192,16 @@
 
       <!-- ۲. مدیریت جوایز -->
       <div id="adminPrizes" class="admin-box" style="display: none; text-align: right;">
-        <button class="back-btn" onclick="showAdminSection('adminPanel')">← بازگشت</button>
+        <button class="back-btn" onclick="showAdminSection('adminMainMenu')">← بازگشت</button>
         <h4 style="color: #1877f2; margin-bottom: 15px;">ویرایش نام جوایز</h4>
         <div id="prizeEditList"></div>
-        <button class="submit-btn" onclick="addNewPrize()">+ اضافه کردن جایزه جدید</button>
-        <button class="submit-btn" onclick="savePrizes()" style="background: #28a745;">ذخیره تغییرات جوایز</button>
+        <button class="submit-btn" onclick="addNewPrize()" style="background: #28a745; margin-top: 10px;">+ اضافه کردن جایزه</button>
+        <button class="submit-btn" onclick="savePrizes()">ذخیره تغییرات</button>
       </div>
 
       <!-- ۳. مدیریت اسلایدر -->
       <div id="adminSlider" class="admin-box" style="display: none; text-align: right;">
-        <button class="back-btn" onclick="showAdminSection('adminPanel')">← بازگشت</button>
+        <button class="back-btn" onclick="showAdminSection('adminMainMenu')">← بازگشت</button>
         <h4 style="color: #1877f2; margin-bottom: 15px;">افزودن عکس به اسلایدر</h4>
         <div class="form-group">
           <label>متن زیر عکس:</label>
@@ -221,14 +219,14 @@
 
       <!-- ۴. مدیریت کاربران -->
       <div id="adminUsers" class="admin-box" style="display: none; text-align: right;">
-        <button class="back-btn" onclick="showAdminSection('adminPanel')">← بازگشت</button>
+        <button class="back-btn" onclick="showAdminSection('adminMainMenu')">← بازگشت</button>
         <h4 style="color: #1877f2; margin-bottom: 15px;">لیست کاربران</h4>
         <div id="usersList"></div>
       </div>
 
       <!-- ۵. مدیریت برندگان -->
       <div id="adminWinners" class="admin-box" style="display: none; text-align: right;">
-        <button class="back-btn" onclick="showAdminSection('adminPanel')">← بازگشت</button>
+        <button class="back-btn" onclick="showAdminSection('adminMainMenu')">← بازگشت</button>
         <h4 style="color: #1877f2; margin-bottom: 15px;">ثبت برنده جدید</h4>
         <input type="text" id="winnerCodeInput" placeholder="کد برنده" style="margin-bottom: 10px;">
         <input type="text" id="winnerPrizeInput" placeholder="نام جایزه" style="margin-bottom: 15px;">
@@ -240,6 +238,9 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    // ==========================================
+    // تنظیمات اولیه و دیتابیس
+    // ==========================================
     const MY_WALLET = "TFbApNwRfv4A338uqgCnyyu8spx6xULh7o"; 
     document.getElementById('walletAddress').textContent = MY_WALLET;
     function copyWallet() { navigator.clipboard.writeText(MY_WALLET).then(() => alert('کپی شد!')); }
@@ -248,12 +249,13 @@
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9sbGthY3VlbmhobWFkc3RqdXMiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTcxNzI5MjM3NCwiZXhwIjoyMDMzODY4Mzc0fQ.6qkuc7YQcwIxTyVpcLhHd9KpWv9DEvtKvwec_eI27k';
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // --- متغیرهای سراسری ---
+    // متغیرهای سراسری برای تنظیمات سایت
     let siteConfig = {
       banner_text: "🏆 با اشتراک در افغان لاتری برنده شو! برای اولین بار در افغانستان 🇦🇫",
       prizes: ["موتر کرولا", "موتور سایکل", "بایسکل", "موبایل", "کامپیوتر", "تلویزیون", "ماشین لباس‌شویی", "جاروی برقی"]
     };
     
+    // داده‌های اولیه اسلایدر
     let slidesData = [
       { img: "https://images.unsplash.com/photo-1590362891991-f776e747a588?auto=format&fit=crop&w=800&q=80", text: "بزرگ‌ترین جایزه این ماه: موتر کرولا" },
       { img: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80", text: "بزرگ‌ترین جایزه این ماه: برنده بهترین موتور سایکل" }
@@ -261,12 +263,22 @@
 
     let currentSlide = 0;
 
-    // --- توابع لود اولیه ---
+    // ==========================================
+    // توابع لود اولیه (از دیتابیس)
+    // ==========================================
     async function loadSettings() {
-      const { data, error } = await supabaseClient.from('settings').select('content').eq('key', 'site_config').single();
-      if (data && data.content) {
-        siteConfig = data.content;
-        // اعمال تنظیمات روی صفحه
+      try {
+        const { data, error } = await supabaseClient.from('settings').select('content').eq('key', 'site_config').single();
+        if (data && data.content) {
+          siteConfig = data.content;
+          document.getElementById('mainBannerText').textContent = siteConfig.banner_text;
+          renderPrizes();
+        } else {
+          // اگر تنظیمات در دیتابیس نبود، مقادیر پیش‌فرض را نشان بده
+          document.getElementById('mainBannerText').textContent = siteConfig.banner_text;
+          renderPrizes();
+        }
+      } catch (e) {
         document.getElementById('mainBannerText').textContent = siteConfig.banner_text;
         renderPrizes();
       }
@@ -307,7 +319,9 @@
     function goToSlide(index) { currentSlide = index; updateSlider(); }
     setInterval(() => { currentSlide = (currentSlide + 1) % slidesData.length; updateSlider(); }, 4000);
 
-    // --- توابع تغییر تب ---
+    // ==========================================
+    // ناوبری اصلی (تب‌ها)
+    // ==========================================
     function openTab(tabName, btn) {
       document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -319,18 +333,26 @@
       if (tabName === 'admin') { loadSettingsForAdmin(); }
     }
 
+    // ==========================================
+    // پنل مدیریت
+    // ==========================================
     function checkAdmin() {
       if(document.getElementById('adminPass').value === '5801102') { 
         document.getElementById('adminLogin').style.display = 'none';
         document.getElementById('adminPanel').style.display = 'block';
-        showAdminSection('adminSettings');
+        // باز کردن منوی اصلی پنل
+        showAdminSection('adminMainMenu'); 
       } else alert('رمز اشتباه است!');
     }
 
     function showAdminSection(sectionId) {
+      // پنهان کردن همه بخش‌ها
       document.querySelectorAll('#adminPanel .admin-box').forEach(box => box.style.display = 'none');
+      
+      // نمایش بخش انتخاب شده
       document.getElementById(sectionId).style.display = 'block';
       
+      // مدیریت دکمه‌های فعال (فقط وقتی روی منوی اصلی هستیم)
       document.querySelectorAll('.admin-tab-btn').forEach(btn => btn.classList.remove('active'));
       const btns = document.querySelectorAll('.admin-tab-btn');
       
@@ -341,7 +363,7 @@
       if (sectionId === 'adminWinners') btns[4].classList.add('active');
     }
 
-    // --- تنظیمات ادمین ---
+    // تنظیمات ادمین
     function loadSettingsForAdmin() {
       document.getElementById('bannerTextInput').value = siteConfig.banner_text;
       renderPrizeEditor();
@@ -355,7 +377,7 @@
       alert('متن اعلان ذخیره شد!');
     }
 
-    // --- مدیریت جوایز ---
+    // مدیریت جوایز
     function renderPrizeEditor() {
       const list = document.getElementById('prizeEditList');
       list.innerHTML = '';
@@ -370,16 +392,8 @@
     }
 
     function updatePrize(index, newValue) { siteConfig.prizes[index] = newValue; }
-    
-    function removePrize(index) {
-      siteConfig.prizes.splice(index, 1);
-      renderPrizeEditor();
-    }
-
-    function addNewPrize() {
-      siteConfig.prizes.push("جایزه جدید");
-      renderPrizeEditor();
-    }
+    function removePrize(index) { siteConfig.prizes.splice(index, 1); renderPrizeEditor(); }
+    function addNewPrize() { siteConfig.prizes.push("جایزه جدید"); renderPrizeEditor(); }
 
     async function savePrizes() {
       renderPrizes();
@@ -392,7 +406,7 @@
       if (error) console.error(error);
     }
 
-    // --- آپلود عکس اسلایدر ---
+    // آپلود عکس
     let selectedFile = null;
     function previewImage(event) {
       selectedFile = event.target.files[0];
@@ -440,7 +454,9 @@
       document.getElementById('uploadText').textContent = 'برای انتخاب عکس کلیک کنید';
     }
 
-    // --- سایر توابع (ثبت نام، برندگان) ---
+    // ==========================================
+    // توابع کاربران و برندگان
+    // ==========================================
     async function verifyPayment() {
       const txid = document.getElementById('txidInput').value.trim();
       const msg = document.getElementById('paymentMessage');
