@@ -55,10 +55,19 @@
     .form-note { font-size: 0.85rem; color: #1877f2; background: #e7f3ff; padding: 10px; border-radius: 6px; margin-bottom: 15px; text-align: center; }
     .help-text { font-size: 0.8rem; color: #606770; background: #f0f2f5; padding: 10px; border-radius: 6px; margin-top: 10px; text-align: right; line-height: 1.6; }
     .hidden { display: none !important; }
+    
+    /* استایل‌های پنل مدیریت */
     .admin-box { background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); text-align: center; margin-bottom: 20px; }
     .admin-tab-btn { background: #e4e6eb; border: none; padding: 10px; border-radius: 8px; cursor: pointer; margin: 5px; font-weight: bold; }
     .admin-tab-btn.active { background: #1877f2; color: #fff; }
     .table-row { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee; font-size: 0.9rem; text-align: right; }
+    .back-btn { background: #dc3545; color: #fff; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; margin-bottom: 15px; display: inline-flex; align-items: center; gap: 5px; }
+    
+    /* استایل آپلود عکس */
+    .upload-box { border: 2px dashed #ccc; border-radius: 10px; padding: 20px; text-align: center; margin-bottom: 15px; cursor: pointer; background: #fafafa; }
+    .upload-box:hover { border-color: #1877f2; background: #f0f8ff; }
+    .upload-box input[type="file"] { display: none; }
+    .upload-icon { font-size: 2rem; color: #1877f2; margin-bottom: 10px; }
   </style>
 </head>
 <body>
@@ -158,7 +167,7 @@
   <div id="admin" class="tab-content">
     <div id="adminLogin" class="admin-box">
       <h3 style="color: #1c1e21; margin-bottom: 15px;">ورود مدیر</h3>
-      <input type="password" id="adminPass" placeholder="رمز عبور (5801102)" style="margin-bottom: 15px;">
+      <input type="password" id="adminPass" placeholder="رمز عبور را وارد کنید" style="margin-bottom: 15px; text-align: left; direction: ltr; -webkit-text-security: disc; font-family: sans-serif;">
       <button class="submit-btn" onclick="checkAdmin()">ورود</button>
     </div>
     
@@ -172,26 +181,42 @@
         </div>
       </div>
 
-      <!-- بخش مدیریت اسلایدر -->
+      <!-- بخش مدیریت اسلایدر (با قابلیت آپلود عکس) -->
       <div id="adminSlider" class="admin-box" style="text-align: right;">
-        <h4 style="color: #1877f2; margin-bottom: 15px; text-align: center;">آپدیت اسلایدر (لینک عکس و متن)</h4>
-        <textarea id="sliderInput" rows="8" placeholder="هر خط یک اسلایدر: لینک_عکس | متن"></textarea>
-        <button class="submit-btn" onclick="updateSliderData()">ذخیره تغییرات اسلایدر</button>
+        <h4 style="color: #1877f2; margin-bottom: 15px; text-align: center;">آپدیت اسلایدر (افزودن عکس جدید)</h4>
+        
+        <div class="form-group">
+          <label>متن زیر عکس:</label>
+          <input type="text" id="newSlideText" placeholder="مثلاً: جایزه ویژه این ماه...">
+        </div>
+
+        <div class="upload-box" onclick="document.getElementById('newSlideImage').click()">
+          <div class="upload-icon">📸</div>
+          <div id="uploadText">برای انتخاب عکس کلیک کنید</div>
+          <input type="file" id="newSlideImage" accept="image/*" onchange="previewImage(event)">
+        </div>
+        
+        <img id="imagePreview" style="display: none; width: 100%; max-height: 150px; object-fit: cover; border-radius: 8px; margin-bottom: 15px;">
+
+        <button class="submit-btn" onclick="uploadAndAddSlide()" id="uploadBtn">آپلود و افزودن به اسلایدر</button>
+        <div id="adminMessage" style="margin-top: 15px; font-weight: bold; text-align: center;"></div>
       </div>
 
       <!-- بخش مدیریت کاربران -->
       <div id="adminUsers" class="admin-box" style="display: none; text-align: right;">
+        <button class="back-btn" onclick="showAdminSection('adminSlider')">← بازگشت</button>
         <h4 style="color: #1877f2; margin-bottom: 15px; text-align: center;">لیست کاربران ثبت‌نام شده</h4>
         <div id="usersList"></div>
       </div>
 
       <!-- بخش مدیریت برندگان -->
       <div id="adminWinners" class="admin-box" style="display: none; text-align: right;">
+        <button class="back-btn" onclick="showAdminSection('adminSlider')">← بازگشت</button>
         <h4 style="color: #1877f2; margin-bottom: 15px; text-align: center;">ثبت برنده جدید</h4>
         <input type="text" id="winnerCodeInput" placeholder="کد برنده" style="margin-bottom: 10px;">
         <input type="text" id="winnerPrizeInput" placeholder="نام جایزه" style="margin-bottom: 15px;">
         <button class="submit-btn" onclick="addWinner()">ثبت برنده در سایت</button>
-        <div id="adminMessage" style="margin-top: 15px; font-weight: bold;"></div>
+        <div id="adminMessageWinner" style="margin-top: 15px; font-weight: bold;"></div>
       </div>
     </div>
   </div>
@@ -201,6 +226,11 @@
     const MY_WALLET = "TFbApNwRfv4A338uqgCnyyu8spx6xULh7o"; 
     document.getElementById('walletAddress').textContent = MY_WALLET;
     function copyWallet() { navigator.clipboard.writeText(MY_WALLET).then(() => alert('کپی شد!')); }
+
+    // تنظیمات اتصال به Supabase
+    const SUPABASE_URL = 'https://ollkacuenhhmadstjus.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9sbGthY3VlbmhobWFkc3RqdXMiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTcxNzI5MjM3NCwiZXhwIjoyMDMzODY4Mzc0fQ.6qkuc7YQcwIxTyVpcLhHd9KpWv9DEvtKvwec_eI27k';
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     async function verifyPayment() {
       const txid = document.getElementById('txidInput').value.trim();
@@ -225,8 +255,7 @@
     // اسلایدر
     let slidesData = [
       { img: "https://images.unsplash.com/photo-1590362891991-f776e747a588?auto=format&fit=crop&w=800&q=80", text: "بزرگ‌ترین جایزه این ماه: موتر کرولا" },
-      { img: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80", text: "بزرگ‌ترین جایزه این ماه: برنده بهترین موتور سایکل" },
-      { img: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80", text: "جایزه ویژه: موبایل هوشمند" }
+      { img: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80", text: "بزرگ‌ترین جایزه این ماه: برنده بهترین موتور سایکل" }
     ];
 
     const sliderTrack = document.getElementById('sliderTrack');
@@ -264,7 +293,6 @@
       if(document.getElementById('adminPass').value === '5801102') { 
         document.getElementById('adminLogin').style.display = 'none';
         document.getElementById('adminPanel').style.display = 'block';
-        loadSliderDataForAdmin();
       } else alert('رمز اشتباه است!');
     }
 
@@ -272,15 +300,17 @@
       document.querySelectorAll('#adminPanel .admin-box').forEach(box => box.style.display = 'none');
       document.getElementById(sectionId).style.display = 'block';
       document.querySelectorAll('.admin-tab-btn').forEach(btn => btn.classList.remove('active'));
-      event.target.classList.add('active');
+      
+      if (event && event.target && event.target.classList.contains('admin-tab-btn')) {
+        event.target.classList.add('active');
+      } else {
+        document.querySelector('.admin-tab-btn').classList.add('active');
+      }
       
       if (sectionId === 'adminUsers') loadUsers();
     }
 
-    const SUPABASE_URL = 'https://ollkacuenhhmadstjus.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9sbGthY3VlbmhobWFkc3RqdXMiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTcxNzI5MjM3NCwiZXhwIjoyMDMzODY4Mzc0fQ.6qkuc7YQcwIxTyVpcLhHd9KpWv9DEvtKvwec_eI27k';
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
+    // ثبت نام
     document.getElementById('registerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('submitBtn');
@@ -306,10 +336,11 @@
       }
     });
 
+    // مدیریت برندگان
     async function addWinner() {
       const code = document.getElementById('winnerCodeInput').value;
       const prize = document.getElementById('winnerPrizeInput').value;
-      const msg = document.getElementById('adminMessage');
+      const msg = document.getElementById('adminMessageWinner');
 
       if (!code || !prize) { alert('کد و جایزه را وارد کنید.'); return; }
 
@@ -341,27 +372,58 @@
       });
     }
 
-    function loadSliderDataForAdmin() {
-      let text = '';
-      slidesData.forEach(s => { text += `${s.img} | ${s.text}\n`; });
-      document.getElementById('sliderInput').value = text;
+    // --- بخش جدید: آپلود عکس ---
+    let selectedFile = null;
+
+    function previewImage(event) {
+      selectedFile = event.target.files[0];
+      if (selectedFile) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          document.getElementById('imagePreview').src = e.target.result;
+          document.getElementById('imagePreview').style.display = 'block';
+          document.getElementById('uploadText').textContent = 'عکس انتخاب شد: ' + selectedFile.name;
+        }
+        reader.readAsDataURL(selectedFile);
+      }
     }
 
-    function updateSliderData() {
-      const input = document.getElementById('sliderInput').value;
-      const lines = input.split('\n').filter(line => line.trim() !== '');
-      const newSlides = [];
-      lines.forEach(line => {
-        const parts = line.split('|');
-        if (parts.length === 2) newSlides.push({ img: parts[0].trim(), text: parts[1].trim() });
-      });
-      if (newSlides.length > 0) {
-        slidesData = newSlides;
-        renderSlider();
-        alert('✅ اسلایدر آپدیت شد!');
-      } else {
-        alert('فرمت اشتباه است. از | استفاده کنید.');
+    async function uploadAndAddSlide() {
+      const btn = document.getElementById('uploadBtn');
+      const msg = document.getElementById('adminMessage');
+      const text = document.getElementById('newSlideText').value;
+
+      if (!selectedFile) { alert('لطفاً یک عکس انتخاب کنید.'); return; }
+      if (!text) { alert('لطفاً متن زیر عکس را وارد کنید.'); return; }
+
+      btn.disabled = true; btn.textContent = 'در حال آپلود...'; msg.style.display = 'none';
+
+      // 1. آپلود به Supabase Storage
+      const fileName = Date.now() + '_' + selectedFile.name.replace(/\s/g, '_');
+      const { data, error } = await supabaseClient.storage.from('images').upload(fileName, selectedFile);
+
+      if (error) {
+        msg.textContent = 'خطا در آپلود: ' + error.message;
+        msg.style.color = '#d93025'; msg.style.display = 'block';
+        btn.disabled = false; btn.textContent = 'آپلود و افزودن به اسلایدر';
+        return;
       }
+
+      // 2. گرفتن لینک عکس آپلود شده
+      const { data: urlData } = supabaseClient.storage.from('images').getPublicUrl(fileName);
+
+      // 3. اضافه کردن به اسلایدر
+      slidesData.unshift({ img: urlData.publicUrl, text: text });
+      renderSlider();
+
+      // 4. ریست کردن فرم
+      msg.textContent = '✅ عکس با موفقیت آپلود و به اسلایدر اضافه شد!';
+      msg.style.color = '#2e7d32'; msg.style.display = 'block';
+      btn.disabled = false; btn.textContent = 'آپلود و افزودن به اسلایدر';
+      document.getElementById('newSlideText').value = '';
+      selectedFile = null;
+      document.getElementById('imagePreview').style.display = 'none';
+      document.getElementById('uploadText').textContent = 'برای انتخاب عکس کلیک کنید';
     }
   </script>
 </body>
