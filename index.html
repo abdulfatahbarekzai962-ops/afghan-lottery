@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>افغان لاتری | ثبت نام</title>
+  <title>افغان لاتری</title>
   <style>
     @import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css');
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Vazirmatn', Tahoma, sans-serif; }
@@ -15,20 +15,108 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       color: #fff;
-      padding: 20px;
+      padding-top: 20px;
     }
-    h1 { font-size: 2rem; color: #ffd700; margin-bottom: 20px; text-shadow: 0 0 20px rgba(255, 215, 0, 0.5); text-align: center; }
+
+    /* عنوان بالای صفحه */
+    h1.main-title {
+      font-size: 2rem;
+      color: #ffd700;
+      text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    /* منوی تب‌ها */
+    .tab-menu {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+      width: 100%;
+      max-width: 600px;
+      padding: 0 10px;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid #444;
+      color: #ccc;
+      padding: 10px 20px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: #ffd700;
+      color: #fff;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(to bottom, #ffd700, #b8860b);
+      color: #000;
+      border-color: #ffd700;
+      font-weight: bold;
+      box-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+    }
+
+    /* بخش‌های محتوا */
+    .tab-content {
+      display: none;
+      width: 100%;
+      max-width: 600px;
+      padding: 20px;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* استایل جوایز */
+    .prizes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .prize-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid #333;
+      border-radius: 15px;
+      padding: 20px;
+      text-align: center;
+      transition: 0.3s;
+    }
+
+    .prize-card:hover {
+      border-color: #ffd700;
+      transform: translateY(-5px);
+      background: rgba(255, 215, 0, 0.05);
+    }
+
+    .prize-icon { font-size: 3rem; margin-bottom: 10px; }
+    .prize-title { font-weight: bold; font-size: 1rem; color: #fff; }
+
+    /* فرم ثبت‌نام */
     .form-container {
       background: rgba(255, 255, 255, 0.05);
-      padding: 30px;
+      padding: 25px;
       border-radius: 15px;
       border: 1px solid rgba(255, 215, 0, 0.3);
       box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-      width: 100%;
-      max-width: 400px;
     }
+
     .form-group { margin-bottom: 15px; }
     label { display: block; margin-bottom: 5px; color: #ddd; font-size: 0.9rem; }
     input {
@@ -43,6 +131,7 @@
       transition: border-color 0.3s;
     }
     input:focus { border-color: #ffd700; }
+
     .submit-btn {
       width: 100%;
       padding: 15px;
@@ -58,55 +147,148 @@
     }
     .submit-btn:active { transform: scale(0.98); }
     .submit-btn:disabled { background: #555; cursor: not-allowed; }
+
     #message {
       margin-top: 15px;
       text-align: center;
       font-size: 0.9rem;
-      color: #ffd700;
       display: none;
     }
+
+    /* پنل مدیریت */
+    .admin-box {
+      background: #111;
+      border: 1px dashed #ffd700;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 20px;
+    }
+
   </style>
 </head>
 <body>
 
-  <h1>🎰 افغان لاتری 🎰</h1>
-  
-  <div class="form-container">
-    <form id="registerForm">
-      <div class="form-group">
-        <label>نام کامل</label>
-        <input type="text" id="full_name" required placeholder="مثلاً: احمد">
-      </div>
-      <div class="form-group">
-        <label>نام پدر</label>
-        <input type="text" id="father_name" required placeholder="مثلاً: محمود">
-      </div>
-      <div class="form-group">
-        <label>سن</label>
-        <input type="number" id="age" required placeholder="مثلاً: ۲۵">
-      </div>
-      <div class="form-group">
-        <label>آدرس خانه</label>
-        <input type="text" id="home_address" required placeholder="مثلاً: کابل، ناحیه ۴">
-      </div>
-      <button type="submit" class="submit-btn" id="submitBtn">ثبت نام و دریافت کد</button>
-      <div id="message"></div>
-    </form>
+  <!-- عنوان ثابت -->
+  <h1 class="main-title">🎰 افغان لاتری 🎰</h1>
+
+  <!-- منوی تب‌ها -->
+  <div class="tab-menu">
+    <button class="tab-btn active" onclick="openTab('home', this)">🏠 خانه</button>
+    <button class="tab-btn" onclick="openTab('register', this)">📝 ثبت نام</button>
+    <button class="tab-btn" onclick="openTab('winners', this)">🏆 برندگان</button>
+    <button class="tab-btn" onclick="openTab('admin', this)">🔐 مدیریت</button>
   </div>
 
-  <!-- کتابخانه Supabase -->
+  <!-- محتوای تب‌ها -->
+  
+  <!-- تب ۱: خانه -->
+  <div id="home" class="tab-content active">
+    <p style="text-align:center; color:#aaa; margin-bottom: 20px;">با ثبت‌نام و پرداخت ۵ دلار، شانس برنده شدن جوایز ارزشمند را داشته باشید.</p>
+    <h2 style="color: #fff; text-align: center; margin-bottom: 15px;">🎁 جوایز این ماه 🎁</h2>
+    <div class="prizes-grid">
+      <div class="prize-card">
+        <div class="prize-icon">🏍️</div>
+        <div class="prize-title">موتور سایکل</div>
+      </div>
+      <div class="prize-card">
+        <div class="prize-icon">🚗</div>
+        <div class="prize-title">موتر</div>
+      </div>
+      <div class="prize-card">
+        <div class="prize-icon">📱</div>
+        <div class="prize-title">موبایل</div>
+      </div>
+      <div class="prize-card">
+        <div class="prize-icon">💻</div>
+        <div class="prize-title">کامپیوتر</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- تب ۲: ثبت نام -->
+  <div id="register" class="tab-content">
+    <div class="form-container">
+      <form id="registerForm">
+        <div class="form-group">
+          <label>نام کامل</label>
+          <input type="text" id="full_name" required placeholder="مثلاً: احمد">
+        </div>
+        <div class="form-group">
+          <label>نام پدر</label>
+          <input type="text" id="father_name" required placeholder="مثلاً: محمود">
+        </div>
+        <div class="form-group">
+          <label>سن</label>
+          <input type="number" id="age" required placeholder="مثلاً: ۲۵">
+        </div>
+        <div class="form-group">
+          <label>آدرس خانه</label>
+          <input type="text" id="home_address" required placeholder="مثلاً: کابل، ناحیه ۴">
+        </div>
+        <button type="submit" class="submit-btn" id="submitBtn">ثبت نام و دریافت کد</button>
+        <div id="message"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- تب ۳: برندگان -->
+  <div id="winners" class="tab-content">
+    <h2 style="text-align:center; margin-bottom: 20px;">🏆 برندگان ماه گذشته</h2>
+    <p style="text-align: center; color: #aaa;">هنوز برنده‌ای ثبت نشده است.</p>
+    <!-- اینجا بعداً لیست برندگان قرار می‌گیرد -->
+  </div>
+
+  <!-- تب ۴: مدیریت -->
+  <div id="admin" class="tab-content">
+    <div id="adminLogin" style="text-align: center;">
+      <p style="color: #aaa; margin-bottom: 15px;">این بخش فقط برای مدیر سایت است.</p>
+      <input type="password" id="adminPass" placeholder="رمز عبور" style="max-width: 250px; margin: 0 auto 15px auto;">
+      <button class="submit-btn" onclick="checkAdmin()" style="max-width: 250px; margin: 0 auto;">ورود به پنل</button>
+    </div>
+    
+    <div id="adminPanel" style="display: none;">
+      <div class="admin-box">
+        <h3 style="text-align: center; color: #ffd700;">ثبت برنده جدید</h3>
+        <input type="text" id="winnerCodeInput" placeholder="کد برنده (مثلاً 1001)" style="margin-top: 15px; margin-bottom: 10px;">
+        <button class="submit-btn" style="max-width: 250px; margin: 0 auto;">ثبت برنده</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- اسکریپت‌ها -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   
   <script>
-    // اطلاعات اتصال به دیتابیس شما
-    const SUPABASE_URL =
-      'https://ollkacuenhhmadstjus.supabase.co';
-    const SUPABASE_ANON_KEY = 
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9sbGthY3Vlbm5obWFkdHN0anVzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4ODEzMzQsImV4cCI6MjExMjQ1NzMzNH0.q6kuc7YQcwlxIyVpcLhI8d9kPWv9DEVtKvewC_eI27k';
+    // --- سوئیچ تب‌ها ---
+    function openTab(tabName, btn) {
+      // مخفی کردن همه محتواها
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      // حذف حالت فعال از همه دکمه‌ها
+      document.querySelectorAll('.tab-btn').forEach(button => button.classList.remove('active'));
+      
+      // نمایش محتوای انتخاب شده و فعال کردن دکمه
+      document.getElementById(tabName).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
 
-    const supabaseClient = 
-      supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    // --- رمز عبور مدیریت (مثلاً 1234) ---
+    function checkAdmin() {
+      const pass = document.getElementById('adminPass').value;
+      if(pass === '1234') { 
+        document.getElementById('adminLogin').style.display = 'none';
+        document.getElementById('adminPanel').style.display = 'block';
+      } else {
+        alert('رمز عبور اشتباه است!');
+      }
+    }
 
+    // --- اطلاعات دیتابیس ---
+    const SUPABASE_URL = 'https://ollkacuenhhmadstjus.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9sbGthY3VlbmhobWFkc3RqdXMiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTcxNzI5MjM3NCwiZXhwIjoyMDMzODY4Mzc0fQ.6qkuc7YQcwIxTyVpcLhHd9KpWv9DEvtKvwec_eI27k';
+
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // --- منطق ثبت‌نام ---
     document.getElementById('registerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('submitBtn');
@@ -116,7 +298,6 @@
       btn.textContent = 'در حال ثبت...';
       msg.style.display = 'none';
 
-      // تولید یک کد تصادفی ۴ رقمی
       const randomCode = Math.floor(1000 + Math.random() * 9000).toString();
 
       const { data, error } = await supabaseClient
