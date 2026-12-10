@@ -9,6 +9,7 @@
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Vazirmatn', Tahoma, sans-serif; }
     body { background-color: #f0f2f5; color: #1c1e21; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding-top: 15px; padding-bottom: 30px; overflow-x: hidden; }
     
+    /* هدر و تب‌های اصلی */
     .header { width: 100%; max-width: 700px; display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: #fff; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 15px; }
     .header-title { font-size: 1.4rem; color: #1877f2; font-weight: bold; }
     .account-btn { background: #e4e6eb; border: none; border-radius: 50%; width: 35px; height: 35px; display: flex; justify-content: center; align-items: center; cursor: pointer; font-size: 1.1rem; }
@@ -20,6 +21,7 @@
     .tab-content.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     
+    /* صفحه اصلی */
     .slider-container { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 20px; position: relative; touch-action: pan-y; }
     .slider-track { display: flex; transition: transform 0.3s ease-in-out; width: 100%; }
     .slide { min-width: 100%; position: relative; }
@@ -33,6 +35,7 @@
     .prize-icon { font-size: 2.5rem; margin-top: 15px; margin-bottom: 5px; }
     .prize-title { padding: 10px; font-weight: bold; color: #1c1e21; font-size: 0.85rem; }
     
+    /* برندگان و ثبت نام */
     .winner-list { margin-top: 20px; }
     .winner-item { background: #fff; padding: 15px; border-radius: 10px; margin-bottom: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); display: flex; justify-content: space-between; align-items: center; }
     .winner-code-badge { background: #1877f2; color: #fff; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-family: monospace; }
@@ -55,6 +58,7 @@
     .help-text { font-size: 0.8rem; color: #606770; background: #f0f2f5; padding: 10px; border-radius: 6px; margin-top: 10px; text-align: right; line-height: 1.6; }
     .hidden { display: none !important; }
     
+    /* پنل مدیریت */
     .admin-box { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); text-align: center; margin-bottom: 20px; }
     .admin-tab-menu { display: flex; justify-content: center; gap: 5px; margin-bottom: 20px; flex-wrap: wrap; }
     .admin-tab-btn { background: #e4e6eb; border: none; padding: 6px 12px; border-radius: 15px; cursor: pointer; font-size: 0.8rem; font-weight: bold; }
@@ -385,10 +389,12 @@
 
       btn.disabled = true; btn.textContent = 'در حال آپلود...'; msg.style.display = 'none';
 
-      // اینجا هدر امنیتی مخفی را به Supabase می‌فرستیم
+      // نام فایل را با زمان فعلی تنظیم می‌کنیم تا تکراری نباشد
       const fileName = Date.now() + '_' + selectedFile.name.replace(/\s/g, '_');
+      
+      // آپلود به باکتی که در Supabase ساختیم (images)
       const { data, error } = await supabaseClient.storage.from('images').upload(fileName, selectedFile, {
-        headers: { 'x-admin-password': '5801102' }
+        headers: { 'x-admin-password': '5801102' } // هدر مخفی برای تایید ادمین بودن
       });
 
       if (error) {
@@ -398,9 +404,16 @@
         return;
       }
 
+      // گرفتن لینک عمومی عکس آپلود شده
       const { data: urlData } = supabaseClient.storage.from('images').getPublicUrl(fileName);
+      
+      // اضافه کردن به ابتدای لیست اسلایدر
       siteConfig.slides.unshift({ img: urlData.publicUrl, text: text });
+      
+      // ذخیره تنظیمات جدید در دیتابیس
       await saveConfigToDB();
+      
+      // نمایش اسلایدر جدید در صفحه
       renderSlider();
 
       msg.textContent = '✅ عکس با موفقیت به اسلایدر اضافه و ذخیره شد!';
