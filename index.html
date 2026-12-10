@@ -432,4 +432,58 @@
       e.preventDefault();
       const btn = document.getElementById('submitBtn');
       const msg = document.getElementById('message');
-      btn.disabled = true; btn.textContent = 'در
+      btn.disabled = true; btn.textContent = 'در حال ثبت...';
+      const randomCode = Math.floor(1000 + Math.random() * 9000).toString();
+      const { error } = await supabaseClient.from('users').insert([{
+        full_name: document.getElementById('full_name').value,
+        father_name: document.getElementById('father_name').value,
+        age: parseInt(document.getElementById('age').value),
+        home_address: document.getElementById('home_address').value,
+        code: randomCode, chances: 2
+      }]);
+      if (error) {
+        msg.textContent = 'خطا: ' + error.message; msg.style.color = '#d93025'; msg.style.display = 'block';
+        btn.disabled = false; btn.textContent = 'ثبت نام نهایی';
+      } else {
+        msg.innerHTML = `✅ ثبت نام موفق!<br>کد شما: <strong>${randomCode}</strong>`;
+        msg.style.color = '#2e7d32'; msg.style.display = 'block';
+        btn.textContent = 'ثبت نام شد';
+      }
+    });
+
+    async function addWinner() {
+      const code = document.getElementById('winnerCodeInput').value;
+      const prize = document.getElementById('winnerPrizeInput').value;
+      const msg = document.getElementById('adminMessageWinner');
+      if (!code || !prize) { alert('کد و جایزه را وارد کنید.'); return; }
+      const { error } = await supabaseClient.from('winners').insert([{ winner_code: code, prize_name: prize, draw_date: new Date().toLocaleDateString('fa-IR') }]);
+      if (error) { msg.textContent = 'خطا: ' + error.message; msg.style.color = '#d93025'; }
+      else { msg.textContent = '✅ برنده ثبت شد!'; msg.style.color = '#2e7d32'; document.getElementById('winnerCodeInput').value = ''; document.getElementById('winnerPrizeInput').value = ''; }
+    }
+
+    async function loadWinners() {
+      const { data, error } = await supabaseClient.from('winners').select('*').order('created_at', { ascending: false });
+      const list = document.getElementById('winnersList');
+      if (!list) return;
+      if (error || data.length === 0) { list.innerHTML = '<p style="text-align: center; color: #606770;">هنوز برنده‌ای ثبت نشده است.</p>'; return; }
+      list.innerHTML = '';
+      data.forEach(w => {
+        list.innerHTML += `<div class="winner-item"><div><span class="winner-code-badge">${w.winner_code}</span> <span style="margin-right: 10px; font-weight: bold;">${w.prize_name}</span></div><div style="font-size: 0.8rem; color: #888;">${w.draw_date}</div></div>`;
+      });
+    }
+
+    async function loadUsers() {
+      const { data, error } = await supabaseClient.from('users').select('*').order('created_at', { ascending: false });
+      const list = document.getElementById('usersList');
+      if (!list) return;
+      if (error || data.length === 0) { list.innerHTML = 'کاربری یافت نشد.'; return; }
+      list.innerHTML = '';
+      data.forEach(u => {
+        list.innerHTML += `<div class="table-row"><div><strong>${u.full_name}</strong> (کد: ${u.code})</div><div>${u.age} ساله</div></div>`;
+      });
+    }
+
+    loadSettings();
+  </script>
+</body>
+</html>
