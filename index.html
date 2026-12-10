@@ -86,7 +86,6 @@
 
   <div class="top-banner" id="mainBannerText">در حال بارگذاری...</div>
 
-  <!-- خانه -->
   <div id="home" class="tab-content active">
     <div class="slider-container" id="sliderContainer">
       <div class="slider-track" id="sliderTrack"></div>
@@ -96,7 +95,6 @@
     <div class="prizes-grid" id="prizesGrid"></div>
   </div>
 
-  <!-- معلومات -->
   <div id="info" class="tab-content">
     <div class="info-box">
       <h3>📖 لاتری چگونه کار می‌کند؟</h3>
@@ -109,7 +107,6 @@
     </div>
   </div>
 
-  <!-- ثبت نام -->
   <div id="register" class="tab-content">
     <div id="paymentStep">
       <div class="payment-box">
@@ -143,7 +140,6 @@
     </div>
   </div>
 
-  <!-- برندگان -->
   <div id="winners" class="tab-content">
     <div class="form-container">
       <h2 style="text-align: center; color: #1c1e21; margin-bottom: 20px;">🏆 لیست برندگان</h2>
@@ -154,7 +150,6 @@
     </div>
   </div>
 
-  <!-- پنل مدیریت (جامع) -->
   <div id="admin" class="tab-content">
     <div id="adminLogin" class="admin-box">
       <h3 style="color: #1c1e21; margin-bottom: 15px;">ورود مدیر</h3>
@@ -226,9 +221,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    // ==========================================
-    // تنظیمات اولیه و دیتابیس
-    // ==========================================
     const MY_WALLET = "TFbApNwRfv4A338uqgCnyyu8spx6xULh7o"; 
     document.getElementById('walletAddress').textContent = MY_WALLET;
     function copyWallet() { navigator.clipboard.writeText(MY_WALLET).then(() => alert('کپی شد!')); }
@@ -237,7 +229,6 @@
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9sbGthY3VlbmhobWFkc3RqdXMiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTcxNzI5MjM3NCwiZXhwIjoyMDMzODY4Mzc0fQ.6qkuc7YQcwIxTyVpcLhHd9KpWv9DEvtKvwec_eI27k';
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // متغیرهای سراسری
     let siteConfig = {
       banner_text: "🏆 با اشتراک در افغان لاتری برنده شو! برای اولین بار در افغانستان 🇦🇫",
       prizes: ["موتر کرولا", "موتور سایکل", "بایسکل", "موبایل", "کامپیوتر", "تلویزیون", "ماشین لباس‌شویی", "جاروی برقی"],
@@ -249,21 +240,14 @@
 
     let currentSlide = 0;
 
-    // ==========================================
-    // توابع لود اولیه
-    // ==========================================
     async function loadSettings() {
       try {
         const { data, error } = await supabaseClient.from('settings').select('config').eq('key', 'site_config').single();
-        
         if (data && data.config) {
           siteConfig = data.config;
         }
-      } catch (e) {
-        console.log("Using default settings.");
-      }
+      } catch (e) { console.log("Using default settings."); }
       
-      // اعمال روی صفحه
       document.getElementById('mainBannerText').textContent = siteConfig.banner_text;
       renderPrizes();
       renderSlider();
@@ -282,16 +266,12 @@
       const sliderTrack = document.getElementById('sliderTrack');
       const sliderDots = document.getElementById('sliderDots');
       if (!sliderTrack || !sliderDots) return;
-      
-      sliderTrack.innerHTML = ''; 
-      sliderDots.innerHTML = '';
-      
+      sliderTrack.innerHTML = ''; sliderDots.innerHTML = '';
       siteConfig.slides.forEach((slide, index) => {
         const slideDiv = document.createElement('div');
         slideDiv.className = 'slide';
         slideDiv.innerHTML = `<img class="slider-image" src="${slide.img}"><div class="slider-text">${slide.text}</div>`;
         sliderTrack.appendChild(slideDiv);
-        
         const dot = document.createElement('div');
         dot.className = index === 0 ? 'dot active' : 'dot';
         dot.onclick = () => goToSlide(index);
@@ -306,15 +286,8 @@
       document.querySelectorAll('.dot').forEach((dot, i) => dot.classList.toggle('active', i === currentSlide)); 
     }
     function goToSlide(index) { currentSlide = index; updateSlider(); }
-    
-    setInterval(() => { 
-      currentSlide = (currentSlide + 1) % siteConfig.slides.length; 
-      updateSlider(); 
-    }, 4000);
+    setInterval(() => { currentSlide = (currentSlide + 1) % siteConfig.slides.length; updateSlider(); }, 4000);
 
-    // ==========================================
-    // ناوبری اصلی
-    // ==========================================
     function openTab(tabName, btn) {
       document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -325,9 +298,6 @@
       if (tabName === 'admin') { loadSettingsForAdmin(); }
     }
 
-    // ==========================================
-    // پنل مدیریت
-    // ==========================================
     function checkAdmin() {
       if(document.getElementById('adminPass').value === '5801102') { 
         document.getElementById('adminLogin').style.display = 'none';
@@ -386,14 +356,11 @@
       alert('جوایز ذخیره شدند!');
     }
 
-    // تابع ذخیره در دیتابیس (کلید اصلی کار)
     async function saveConfigToDB() {
-      // به جای آپدیت، از upsert استفاده می‌کنیم تا اگر سطر نبود، بسازد
       const { error } = await supabaseClient.from('settings').upsert({ key: 'site_config', config: siteConfig });
       if (error) alert('خطا در ذخیره: ' + error.message);
     }
 
-    // آپلود عکس
     let selectedFile = null;
     function previewImage(event) {
       selectedFile = event.target.files[0];
@@ -418,8 +385,11 @@
 
       btn.disabled = true; btn.textContent = 'در حال آپلود...'; msg.style.display = 'none';
 
+      // اینجا هدر امنیتی مخفی را به Supabase می‌فرستیم
       const fileName = Date.now() + '_' + selectedFile.name.replace(/\s/g, '_');
-      const { data, error } = await supabaseClient.storage.from('images').upload(fileName, selectedFile);
+      const { data, error } = await supabaseClient.storage.from('images').upload(fileName, selectedFile, {
+        headers: { 'x-admin-password': '5801102' }
+      });
 
       if (error) {
         msg.textContent = 'خطا در آپلود: ' + error.message;
@@ -429,14 +399,8 @@
       }
 
       const { data: urlData } = supabaseClient.storage.from('images').getPublicUrl(fileName);
-      
-      // اضافه کردن به آرایه اسلایدر
       siteConfig.slides.unshift({ img: urlData.publicUrl, text: text });
-      
-      // ذخیره در دیتابیس
       await saveConfigToDB();
-      
-      // رندر مجدد
       renderSlider();
 
       msg.textContent = '✅ عکس با موفقیت به اسلایدر اضافه و ذخیره شد!';
@@ -448,9 +412,6 @@
       document.getElementById('uploadText').textContent = 'برای انتخاب عکس کلیک کنید';
     }
 
-    // ==========================================
-    // توابع کاربران و برندگان
-    // ==========================================
     async function verifyPayment() {
       const txid = document.getElementById('txidInput').value.trim();
       const msg = document.getElementById('paymentMessage');
@@ -471,59 +432,4 @@
       e.preventDefault();
       const btn = document.getElementById('submitBtn');
       const msg = document.getElementById('message');
-      btn.disabled = true; btn.textContent = 'در حال ثبت...';
-      const randomCode = Math.floor(1000 + Math.random() * 9000).toString();
-      const { error } = await supabaseClient.from('users').insert([{
-        full_name: document.getElementById('full_name').value,
-        father_name: document.getElementById('father_name').value,
-        age: parseInt(document.getElementById('age').value),
-        home_address: document.getElementById('home_address').value,
-        code: randomCode, chances: 2
-      }]);
-      if (error) {
-        msg.textContent = 'خطا: ' + error.message; msg.style.color = '#d93025'; msg.style.display = 'block';
-        btn.disabled = false; btn.textContent = 'ثبت نام نهایی';
-      } else {
-        msg.innerHTML = `✅ ثبت نام موفق!<br>کد شما: <strong>${randomCode}</strong>`;
-        msg.style.color = '#2e7d32'; msg.style.display = 'block';
-        btn.textContent = 'ثبت نام شد';
-      }
-    });
-
-    async function addWinner() {
-      const code = document.getElementById('winnerCodeInput').value;
-      const prize = document.getElementById('winnerPrizeInput').value;
-      const msg = document.getElementById('adminMessageWinner');
-      if (!code || !prize) { alert('کد و جایزه را وارد کنید.'); return; }
-      const { error } = await supabaseClient.from('winners').insert([{ winner_code: code, prize_name: prize, draw_date: new Date().toLocaleDateString('fa-IR') }]);
-      if (error) { msg.textContent = 'خطا: ' + error.message; msg.style.color = '#d93025'; }
-      else { msg.textContent = '✅ برنده ثبت شد!'; msg.style.color = '#2e7d32'; document.getElementById('winnerCodeInput').value = ''; document.getElementById('winnerPrizeInput').value = ''; }
-    }
-
-    async function loadWinners() {
-      const { data, error } = await supabaseClient.from('winners').select('*').order('created_at', { ascending: false });
-      const list = document.getElementById('winnersList');
-      if (!list) return;
-      if (error || data.length === 0) { list.innerHTML = '<p style="text-align: center; color: #606770;">هنوز برنده‌ای ثبت نشده است.</p>'; return; }
-      list.innerHTML = '';
-      data.forEach(w => {
-        list.innerHTML += `<div class="winner-item"><div><span class="winner-code-badge">${w.winner_code}</span> <span style="margin-right: 10px; font-weight: bold;">${w.prize_name}</span></div><div style="font-size: 0.8rem; color: #888;">${w.draw_date}</div></div>`;
-      });
-    }
-
-    async function loadUsers() {
-      const { data, error } = await supabaseClient.from('users').select('*').order('created_at', { ascending: false });
-      const list = document.getElementById('usersList');
-      if (!list) return;
-      if (error || data.length === 0) { list.innerHTML = 'کاربری یافت نشد.'; return; }
-      list.innerHTML = '';
-      data.forEach(u => {
-        list.innerHTML += `<div class="table-row"><div><strong>${u.full_name}</strong> (کد: ${u.code})</div><div>${u.age} ساله</div></div>`;
-      });
-    }
-
-    // راه‌اندازی اولیه
-    loadSettings();
-  </script>
-</body>
-</html>
+      btn.disabled = true; btn.textContent = 'در
