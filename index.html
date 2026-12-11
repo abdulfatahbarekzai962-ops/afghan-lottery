@@ -9,7 +9,7 @@
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Vazirmatn', Tahoma, sans-serif; }
     body { background-color: #f0f2f5; color: #1c1e21; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding-top: 15px; padding-bottom: 30px; overflow-x: hidden; }
     
-    /* هدر و تب‌های اصلی */
+    /* هدر و تب‌ها */
     .header { width: 100%; max-width: 700px; display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: #fff; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 15px; }
     .header-title { font-size: 1.4rem; color: #1877f2; font-weight: bold; }
     .account-btn { background: #e4e6eb; border: none; border-radius: 50%; width: 35px; height: 35px; display: flex; justify-content: center; align-items: center; cursor: pointer; font-size: 1.1rem; }
@@ -21,7 +21,7 @@
     .tab-content.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     
-    /* صفحه اصلی */
+    /* بخش‌های خانه و ثبت‌نام */
     .slider-container { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 20px; position: relative; touch-action: pan-y; }
     .slider-track { display: flex; transition: transform 0.3s ease-in-out; width: 100%; }
     .slide { min-width: 100%; position: relative; }
@@ -69,9 +69,14 @@
     .upload-box:hover { border-color: #1877f2; background: #f0f8ff; }
     .upload-box input[type="file"] { display: none; }
     .upload-icon { font-size: 1.5rem; color: #1877f2; margin-bottom: 5px; }
+    
     .prize-edit-row { display: flex; gap: 10px; margin-bottom: 10px; }
     .prize-edit-row input { flex: 1; }
     .prize-edit-row button { background: #dc3545; color: #fff; border: none; border-radius: 5px; padding: 0 10px; cursor: pointer; }
+    
+    .slide-manage-row { display: flex; align-items: center; justify-content: space-between; background: #f0f2f5; padding: 10px; border-radius: 8px; margin-bottom: 10px; }
+    .slide-manage-row img { width: 60px; height: 60px; object-fit: cover; border-radius: 5px; }
+    .slide-manage-row button { background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -90,6 +95,7 @@
 
   <div class="top-banner" id="mainBannerText">در حال بارگذاری...</div>
 
+  <!-- خانه -->
   <div id="home" class="tab-content active">
     <div class="slider-container" id="sliderContainer">
       <div class="slider-track" id="sliderTrack"></div>
@@ -99,6 +105,7 @@
     <div class="prizes-grid" id="prizesGrid"></div>
   </div>
 
+  <!-- معلومات -->
   <div id="info" class="tab-content">
     <div class="info-box">
       <h3>📖 لاتری چگونه کار می‌کند؟</h3>
@@ -111,6 +118,7 @@
     </div>
   </div>
 
+  <!-- ثبت نام -->
   <div id="register" class="tab-content">
     <div id="paymentStep">
       <div class="payment-box">
@@ -144,6 +152,7 @@
     </div>
   </div>
 
+  <!-- برندگان -->
   <div id="winners" class="tab-content">
     <div class="form-container">
       <h2 style="text-align: center; color: #1c1e21; margin-bottom: 20px;">🏆 لیست برندگان</h2>
@@ -154,6 +163,7 @@
     </div>
   </div>
 
+  <!-- مدیریت -->
   <div id="admin" class="tab-content">
     <div id="adminLogin" class="admin-box">
       <h3 style="color: #1c1e21; margin-bottom: 15px;">ورود مدیر</h3>
@@ -165,7 +175,7 @@
       <div class="admin-box" id="adminMainMenu">
         <h3>پنل مدیریت</h3>
         <div class="admin-tab-menu">
-          <button class="admin-tab-btn active" onclick="showAdminSection('adminSettings')">تنظیمات سایت</button>
+          <button class="admin-tab-btn active" onclick="showAdminSection('adminSettings')">تنظیمات</button>
           <button class="admin-tab-btn" onclick="showAdminSection('adminPrizes')">جوایز</button>
           <button class="admin-tab-btn" onclick="showAdminSection('adminSlider')">اسلایدر</button>
           <button class="admin-tab-btn" onclick="showAdminSection('adminUsers')">کاربران</button>
@@ -191,10 +201,16 @@
 
       <div id="adminSlider" class="admin-box" style="display: none; text-align: right;">
         <button class="back-btn" onclick="showAdminSection('adminMainMenu')">← بازگشت</button>
-        <h4 style="color: #1877f2; margin-bottom: 15px;">افزودن عکس به اسلایدر</h4>
+        <h4 style="color: #1877f2; margin-bottom: 15px;">مدیریت اسلایدر</h4>
+        
+        <label>لیست عکس‌های فعلی (برای حذف کلیک کنید):</label>
+        <div id="manageSlidesList" style="margin-bottom: 20px;"></div>
+
+        <hr style="margin: 20px 0; border: none; border-top: 1px solid #eee;">
+        
+        <label>افزودن عکس جدید:</label>
         <div class="form-group">
-          <label>متن زیر عکس:</label>
-          <input type="text" id="newSlideText" placeholder="مثلاً: جایزه ویژه این ماه...">
+          <input type="text" id="newSlideText" placeholder="متن زیر عکس...">
         </div>
         <div class="upload-box" onclick="document.getElementById('newSlideImage').click()">
           <div class="upload-icon">📸</div>
@@ -246,9 +262,11 @@
 
     async function loadSettings() {
       try {
-        const { data, error } = await supabaseClient.from('settings').select('config').eq('key', 'site_config').single();
-        if (data && data.config) {
-          siteConfig = data.config;
+        // بررسی هر دو ستون content و config
+        const { data, error } = await supabaseClient.from('settings').select('content, config').eq('key', 'site_config').single();
+        if (data) {
+          if (data.content) siteConfig = data.content;
+          else if (data.config) siteConfig = data.config;
         }
       } catch (e) { console.log("Using default settings."); }
       
@@ -271,6 +289,12 @@
       const sliderDots = document.getElementById('sliderDots');
       if (!sliderTrack || !sliderDots) return;
       sliderTrack.innerHTML = ''; sliderDots.innerHTML = '';
+      
+      if(siteConfig.slides.length === 0) {
+        sliderTrack.innerHTML = '<div style="width:100%; text-align:center; padding:50px; color:#888;">هیچ عکسی وجود ندارد.</div>';
+        return;
+      }
+
       siteConfig.slides.forEach((slide, index) => {
         const slideDiv = document.createElement('div');
         slideDiv.className = 'slide';
@@ -285,12 +309,17 @@
 
     function updateSlider() { 
       const track = document.getElementById('sliderTrack');
-      if(!track) return; 
+      if(!track || siteConfig.slides.length === 0) return; 
       track.style.transform = `translateX(${currentSlide * 100}%)`; 
       document.querySelectorAll('.dot').forEach((dot, i) => dot.classList.toggle('active', i === currentSlide)); 
     }
     function goToSlide(index) { currentSlide = index; updateSlider(); }
-    setInterval(() => { currentSlide = (currentSlide + 1) % siteConfig.slides.length; updateSlider(); }, 4000);
+    setInterval(() => { 
+      if(siteConfig.slides.length > 0) {
+        currentSlide = (currentSlide + 1) % siteConfig.slides.length; 
+        updateSlider(); 
+      }
+    }, 4000);
 
     function openTab(tabName, btn) {
       document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
@@ -319,7 +348,7 @@
       
       if (sectionId === 'adminSettings') btns[0].classList.add('active');
       if (sectionId === 'adminPrizes') btns[1].classList.add('active');
-      if (sectionId === 'adminSlider') btns[2].classList.add('active');
+      if (sectionId === 'adminSlider') { btns[2].classList.add('active'); renderSlidesForAdmin(); }
       if (sectionId === 'adminUsers') { btns[3].classList.add('active'); loadUsers(); }
       if (sectionId === 'adminWinners') btns[4].classList.add('active');
     }
@@ -361,10 +390,40 @@
     }
 
     async function saveConfigToDB() {
-      const { error } = await supabaseClient.from('settings').upsert({ key: 'site_config', config: siteConfig });
+      // ارسال به هر دو ستون برای اطمینان از ذخیره شدن
+      const { error } = await supabaseClient.from('settings').upsert({ key: 'site_config', content: siteConfig, config: siteConfig });
       if (error) alert('خطا در ذخیره: ' + error.message);
     }
 
+    // رندر لیست عکس‌ها در پنل برای حذف
+    function renderSlidesForAdmin() {
+      const list = document.getElementById('manageSlidesList');
+      list.innerHTML = '';
+      if(siteConfig.slides.length === 0) {
+        list.innerHTML = '<p>هیچ عکسی در اسلایدر نیست.</p>';
+        return;
+      }
+      siteConfig.slides.forEach((slide, index) => {
+        list.innerHTML += `
+          <div class="slide-manage-row">
+            <img src="${slide.img}">
+            <span style="font-size:0.8rem; flex:1; margin-right:10px;">${slide.text}</span>
+            <button onclick="deleteSlide(${index})">حذف</button>
+          </div>
+        `;
+      });
+    }
+
+    async function deleteSlide(index) {
+      if(confirm('آیا از حذف این عکس مطمئن هستید؟')) {
+        siteConfig.slides.splice(index, 1);
+        await saveConfigToDB();
+        renderSlidesForAdmin();
+        renderSlider();
+      }
+    }
+
+    // آپلود عکس
     let selectedFile = null;
     function previewImage(event) {
       selectedFile = event.target.files[0];
@@ -389,13 +448,8 @@
 
       btn.disabled = true; btn.textContent = 'در حال آپلود...'; msg.style.display = 'none';
 
-      // نام فایل را با زمان فعلی تنظیم می‌کنیم تا تکراری نباشد
       const fileName = Date.now() + '_' + selectedFile.name.replace(/\s/g, '_');
-      
-      // آپلود به باکتی که در Supabase ساختیم (images)
-      const { data, error } = await supabaseClient.storage.from('images').upload(fileName, selectedFile, {
-        headers: { 'x-admin-password': '5801102' } // هدر مخفی برای تایید ادمین بودن
-      });
+      const { data, error } = await supabaseClient.storage.from('images').upload(fileName, selectedFile);
 
       if (error) {
         msg.textContent = 'خطا در آپلود: ' + error.message;
@@ -404,19 +458,14 @@
         return;
       }
 
-      // گرفتن لینک عمومی عکس آپلود شده
       const { data: urlData } = supabaseClient.storage.from('images').getPublicUrl(fileName);
-      
-      // اضافه کردن به ابتدای لیست اسلایدر
       siteConfig.slides.unshift({ img: urlData.publicUrl, text: text });
       
-      // ذخیره تنظیمات جدید در دیتابیس
       await saveConfigToDB();
-      
-      // نمایش اسلایدر جدید در صفحه
       renderSlider();
+      renderSlidesForAdmin(); 
 
-      msg.textContent = '✅ عکس با موفقیت به اسلایدر اضافه و ذخیره شد!';
+      msg.textContent = '✅ عکس با موفقیت آپلود و اضافه شد!';
       msg.style.color = '#2e7d32'; msg.style.display = 'block';
       btn.disabled = false; btn.textContent = 'آپلود و افزودن';
       document.getElementById('newSlideText').value = '';
